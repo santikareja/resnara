@@ -40,8 +40,9 @@ export function Navbar() {
   return (
     <>
       <nav
-        className="hidden md:block fixed top-4 left-1/2 -translate-x-1/2 z-[9999] rounded-full h-11 w-auto max-w-[680px] glass-strong transition-all duration-300"
+        className="hidden md:block fixed top-5 left-1/2 -translate-x-1/2 z-[9999] rounded-full h-12 glass-strong transition-all duration-300"
         style={{
+          width: "min(90vw, 760px)",
           background: scrolled
             ? "var(--overlay)"
             : "var(--glass-bg)",
@@ -50,17 +51,17 @@ export function Navbar() {
           borderColor: "var(--glass-border)",
         }}
       >
-        <div className="flex items-center justify-between h-full px-5">
+        <div className="flex items-center justify-between h-full px-7">
           <Link href="/" data-testid="nav-logo" className="cursor-pointer">
             <span
-              className="font-heading text-xl tracking-[0.2em] uppercase"
+              className="font-heading text-lg tracking-[0.25em] uppercase"
               style={{ color: "var(--text-primary)" }}
             >
               RESNARA
             </span>
           </Link>
 
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-7">
             {navLinks.map((link) => {
               const isActive = location === link.href;
               return (
@@ -71,7 +72,7 @@ export function Navbar() {
                   className="cursor-pointer relative py-1"
                 >
                   <span
-                    className="font-body text-[10px] uppercase tracking-[0.15em] transition-colors duration-200"
+                    className="font-body text-[11px] uppercase tracking-[0.15em] transition-colors duration-200"
                     style={{
                       color: isActive
                         ? "var(--accent-gold)"
@@ -93,7 +94,7 @@ export function Navbar() {
             })}
           </div>
 
-          <div className="flex items-center gap-0">
+          <div className="flex items-center gap-1">
             <button
               onClick={toggleTheme}
               data-testid="theme-toggle"
@@ -110,7 +111,7 @@ export function Navbar() {
                   className="flex items-center justify-center"
                   style={{ color: "var(--accent-gold)" }}
                 >
-                  {isDark ? <Moon size={14} /> : <Sun size={14} />}
+                  {isDark ? <Moon size={15} /> : <Sun size={15} />}
                 </motion.span>
               </AnimatePresence>
             </button>
@@ -120,7 +121,7 @@ export function Navbar() {
               data-testid="link-search"
               className="w-8 h-8 flex items-center justify-center cursor-pointer rounded-full transition-colors duration-200"
             >
-              <Search size={14} style={{ color: "var(--text-primary)" }} />
+              <Search size={15} style={{ color: "var(--text-primary)" }} />
             </Link>
 
             <Link
@@ -128,10 +129,10 @@ export function Navbar() {
               data-testid="link-wishlist"
               className="relative w-8 h-8 flex items-center justify-center cursor-pointer rounded-full transition-colors duration-200"
             >
-              <Heart size={14} style={{ color: "var(--text-primary)" }} />
+              <Heart size={15} style={{ color: "var(--text-primary)" }} />
               {wishlistCount > 0 && (
                 <span
-                  className="absolute top-0 right-0 w-3.5 h-3.5 text-[8px] font-bold flex items-center justify-center rounded-full"
+                  className="absolute top-0.5 right-0 w-3.5 h-3.5 text-[8px] font-bold flex items-center justify-center rounded-full"
                   style={{
                     backgroundColor: "var(--accent-gold)",
                     color: "#0A0A0A",
@@ -147,10 +148,10 @@ export function Navbar() {
               data-testid="link-cart"
               className="relative w-8 h-8 flex items-center justify-center cursor-pointer rounded-full transition-colors duration-200"
             >
-              <ShoppingBag size={14} style={{ color: "var(--text-primary)" }} />
+              <ShoppingBag size={15} style={{ color: "var(--text-primary)" }} />
               {cartCount > 0 && (
                 <span
-                  className="absolute top-0 right-0 w-3.5 h-3.5 text-[8px] font-bold flex items-center justify-center rounded-full"
+                  className="absolute top-0.5 right-0 w-3.5 h-3.5 text-[8px] font-bold flex items-center justify-center rounded-full"
                   style={{
                     backgroundColor: "var(--accent-gold)",
                     color: "#0A0A0A",
