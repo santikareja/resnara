@@ -6,7 +6,7 @@ RESNARA is a premium, photo-first Muslim fashion e-commerce website selling high
 ## Tech Stack
 - **Frontend**: React 18 + TypeScript + Wouter (routing) + Framer Motion (animations) + TailwindCSS
 - **Backend**: Express.js (minimal API for contact form and product data)
-- **Styling**: Custom CSS variables with dark/light theme support, Google Fonts (Playfair Display, DM Sans, Cormorant Garamond)
+- **Styling**: Custom CSS variables with dark/light theme support, Google Fonts (Cormorant, Montserrat), Glassmorphism/Liquid Glass design
 - **State Management**: React Context (Cart, Wishlist, Theme, Toast)
 
 ## Architecture
@@ -29,13 +29,19 @@ RESNARA is a premium, photo-first Muslim fashion e-commerce website selling high
 - Client-side cart with promo code support
 
 ## Design System
-- Dark mode: #0A0A0A bg, #F0EBE1 text, #A8882A gold accent
-- Light mode: #F5F0E8 bg, #1C1C1C text, #8B6B1A gold accent
+- Style: Liquid Glass / Glassmorphism with backdrop-filter blur effects
+- Dark mode: #0A0A0A bg, #F5F0E8 text, #CA8A04 gold accent
+- Light mode: #FAFAF9 bg, #1C1917 text, #CA8A04 gold accent
+- Glass effects: .glass, .glass-strong, .glass-card CSS classes
+- Gold effects: .gold-gradient, .gold-text CSS classes
 - Border radius: 2px (sharp, luxury)
-- Typography: Playfair Display (headings), DM Sans (body), Cormorant Garamond (quotes)
+- Typography: Cormorant (headings, serif), Montserrat (body, sans)
+- Font classes: .font-heading, .font-body, .font-quote
+- AI-generated product images (12 products + 3 hero images)
 
 ## Running
 - `npm run dev` starts Express + Vite dev server on port 5000
 
 ## Recent Changes
+- Feb 21, 2026: Massive UI/UX redesign - Liquid Glass style, Cormorant/Montserrat typography, glassmorphism effects, floating glass navbar, AI-generated product images, redesigned all 6 pages
 - Feb 21, 2026: Initial build - complete e-commerce frontend with all pages and animations
