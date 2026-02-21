@@ -1,0 +1,823 @@
+Build a premium, photo-first Muslim fashion e-commerce 
+website called RESNARA. The brand sells high-end syar'i 
+abayas (full-length Islamic modest wear with veil/niqab). 
+
+Target users:
+1. Young women (18–28) beginning their hijrah journey — 
+   discovering modest fashion for the first time, wanting 
+   to look elegant and syar'i simultaneously.
+2. Young mothers (25–35) already committed to modest wear — 
+   looking for premium daily, formal, and worship garments.
+
+CORE DESIGN PHILOSOPHY:
+- Photo-dominant layout. Minimal text. Let the visuals speak.
+- Every description: maximum 1–2 short sentences. No paragraphs.
+- Navigation must be crystal clear. Users should never feel lost.
+- Premium dark aesthetic. Think: luxury editorial fashion magazine.
+- Feel: Vogue Arabia meets modern dark e-commerce (Ssense, Celine, 
+  The Row). Dark, spacious, editorial.
+
+══════════════════════════════════════════════════════════
+DESIGN SYSTEM
+══════════════════════════════════════════════════════════
+
+DARK MODE COLORS (default):
+  --bg-primary:     #0A0A0A  (deep black)
+  --bg-card:        #141414  (surface)
+  --bg-elevated:    #1C1C1C  (raised surface)
+  --text-primary:   #F0EBE1  (warm ivory)
+  --text-secondary: #8A7D72  (warm taupe)
+  --accent-gold:    #A8882A  (matte gold)
+  --border:         #2A2A2A  (subtle border)
+  --overlay:        rgba(10,10,10,0.85)
+
+LIGHT MODE COLORS (when toggled):
+  --bg-primary:     #F5F0E8  (warm cream)
+  --bg-card:        #EFEFEA  (off-white)
+  --bg-elevated:    #E8E2D9  (warm grey)
+  --text-primary:   #1C1C1C  (near black)
+  --text-secondary: #6B5F54  (warm brown)
+  --accent-gold:    #8B6B1A  (deeper gold)
+  --border:         #D5CFC6  (warm light border)
+  --overlay:        rgba(245,240,232,0.85)
+
+Both modes must feel equally premium. No jarring contrast.
+Transition between modes: smooth CSS transition 0.4s ease-all.
+
+TYPOGRAPHY:
+  Heading:   "Playfair Display" (serif) — import from Google Fonts
+  Body:      "DM Sans" (sans-serif) — import from Google Fonts
+  Quote:     "Cormorant Garamond" italic — import from Google Fonts
+
+  Hero title:      clamp(3.5rem, 7vw, 7rem), Playfair Display
+  Section heading: clamp(2rem, 4vw, 3.5rem), Playfair Display
+  Product name:    1.25rem, Playfair Display
+  Body text:       1rem / 1.6 line-height, DM Sans
+  Small label:     0.75rem, DM Sans uppercase tracking-widest
+  Price:           1.5rem, DM Sans 600, accent-gold color
+
+BORDER RADIUS: 2px only (sharp, luxury feeling). Never rounded.
+SPACING: Generous. Minimum 120px between sections on desktop.
+IMAGES: All product images use 3:4 portrait ratio.
+
+══════════════════════════════════════════════════════════
+ANIMATION SYSTEM — IMPLEMENT EXACTLY AS DESCRIBED
+══════════════════════════════════════════════════════════
+
+── ANIMATION 1: DARK/LIGHT THEME TOGGLE ──
+
+Place a small toggle button in the top-right navbar area.
+- Dark mode icon: crescent moon (☾) in gold
+- Light mode icon: sun (○) in warm brown
+- On toggle: ALL CSS variables update simultaneously with
+  a 0.4s ease transition applied to every element.
+- The toggle button itself animates: rotate 360deg on click,
+  scale 0 → 1.2 → 1 with spring easing.
+- Store preference in localStorage. Apply before first paint
+  to prevent flash.
+- In dark mode: gold (#A8882A) accents.
+  In light mode: deeper gold (#8B6B1A) accents.
+  Both feel equally premium and intentional.
+
+── ANIMATION 2: CREATIVE ILLUSTRATION LOADER ──
+
+Reference: framer.com/m/Illustrations-qrcS.js
+Recreate this behavior as a custom React component:
+
+When website first loads, show a full-screen loader:
+- Background: --bg-primary (respects current theme)
+- Center: SVG illustration of a flowing abaya/gamis silhouette 
+  drawn with animated SVG stroke (dashoffset from full to 0),
+  stroke color: --accent-gold, stroke-width: 1.5px
+  The abaya outline draws itself over 1.5 seconds.
+- Below the illustration: text "RESNARA" in Playfair Display,
+  letters appear one by one with 0.08s stagger delay, 
+  fade up from y:20 to y:0
+- Below brand name: Arabic text "بِسْمِ اللَّهِ" in small gold
+  font fades in after brand name completes (0.6s delay)
+- After 2.8 seconds total: entire loader exits with a 
+  vertical split — top half slides up to -100%, 
+  bottom half slides down to +100%, revealing site beneath.
+  This exit animation takes 0.7s with cubic-bezier(0.76,0,0.24,1).
+- Loader only shows ONCE per session (sessionStorage flag).
+
+── ANIMATION 3: TILT CARD (Single Product Photo) ──
+
+Reference: motion.dev/tutorials/react-tilt-card
+Implementation using Motion for React useSpring hook:
+
+Apply this to EVERY individual product image card.
+
+const TiltCard = ({ children }) => {
+  const ref = useRef(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const xSpring = useSpring(x, { stiffness: 300, damping: 30 });
+  const ySpring = useSpring(y, { stiffness: 300, damping: 30 });
+  const rotateX = useTransform(ySpring, [-0.5, 0.5], ["12deg", "-12deg"]);
+  const rotateY = useTransform(xSpring, [-0.5, 0.5], ["-12deg", "12deg"]);
+  const brightness = useTransform(xSpring, [-0.5, 0.5], [0.9, 1.1]);
+
+  const handleMouseMove = (e) => {
+    const rect = ref.current.getBoundingClientRect();
+    const width = rect.width;
+    const height = rect.height;
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const xPct = mouseX / width - 0.5;
+    const yPct = mouseY / height - 0.5;
+    x.set(xPct);
+    y.set(yPct);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        rotateX, rotateY,
+        filter: useTransform(brightness, b => `brightness(${b})`),
+        transformStyle: "preserve-3d",
+        perspective: "1000px",
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+Apply TiltCard wrapper around every product image — 
+both in product grid AND product detail page.
+On the product detail page: apply on the main hero image
+with slightly reduced intensity (stiffness: 200, damping: 40).
+Mobile: disable tilt (pointer events are touch, not mouse).
+
+── ANIMATION 4: SWIPE CARD STACK ──
+
+Reference: framer.com/m/SwipeCardStack-prod-Nh1e.js
+Build this as a custom React component. Place it in:
+1. Homepage "Featured Collection" section (mobile view)
+2. A dedicated "New Arrivals" strip on the collection page
+
+Implementation:
+- Display a stack of product cards (max visible: 3 cards)
+- Cards are stacked with offset: each card behind is shifted
+  down by 12px and scaled by 0.95 relative to the one above
+- The top card is fully interactive: 
+  drag LEFT = remove/skip product (card flies left at -30deg rotation)
+  drag RIGHT = add to wishlist (card flies right at +30deg rotation)
+  drag UP = view product detail (card flies up)
+- When top card is removed, next card animates UP and FORWARD
+  (scale 0.95 → 1.0, y +12 → 0) with spring physics
+- Visual feedback while dragging:
+  Drag right: green overlay gradient + heart icon appears
+  Drag left: red overlay gradient + X icon appears
+  Drag up: gold overlay gradient + eye icon appears
+- Under the stack: hint text "Swipe to explore →" 
+  in small taupe font, fades out after first swipe
+- Stack loops: after all cards are swiped, starts over
+- Products to show in stack: 
+  Al-Muluk Premium Abaya · Rp 785.000
+  An-Nur Linen Abaya · Rp 595.000
+  As-Sunnah Formal Abaya · Rp 895.000
+  Al-Wafa Daily Abaya · Rp 485.000
+  Set Al-Wafa Complete · Rp 799.000
+
+── ANIMATION 5: INLINE TOAST INTERACTION ──
+
+Reference: framer.com/m/Toast-Interaction-MFxd.js
+Build this as a custom React component:
+
+Toast system with AnimatePresence for mount/unmount:
+
+Trigger toasts on these user actions:
+1. Add to cart → "Added to cart — [Product Name]" (gold accent)
+2. Add to wishlist → "Saved to wishlist ♡" (soft pink)
+3. Remove from cart → "Removed from cart" (neutral)
+4. Invalid coupon → "Invalid coupon code" (muted red)
+5. Item out of stock → "Only [N] left in stock!" (warning amber)
+
+Toast component specs:
+- Position: bottom-center on mobile, bottom-right on desktop
+- Shape: pill shape (border-radius: 100px), NOT a rectangle
+- Background: --bg-elevated with 1px --border
+- Backdrop filter: blur(12px) + slight bg transparency
+- Inside: colored dot indicator on left + message text + 
+  optional action button on right (e.g., "View Cart")
+- Enter animation: slide UP from y:20, opacity 0 → 1, 
+  scale 0.9 → 1 with spring (stiffness:500, damping:30)
+- Exit animation: slide DOWN back, opacity → 0, scale → 0.9
+- Auto-dismiss: 3.5 seconds
+- Multiple toasts: stack vertically with y offset and scale
+  (each new toast pushes previous ones up, 
+   older toasts slightly smaller)
+- Max 3 toasts visible simultaneously
+
+── ANIMATION 6: SMOOTH SCROLLING ──
+
+Implement Lenis smooth scroll throughout the entire site:
+- Smooth factor: 0.08 (feels "heavy" and premium)
+- Infinite: false
+- Direction: vertical
+- Gesture orientation: vertical
+- Apply to document root
+- Disable on mobile (use native scroll on touch devices)
+- Integrate with intersection observers for scroll triggers
+
+For scroll-triggered animations, use this pattern:
+- Use whileInView with viewport: { once: true, margin: "-10%" }
+- Default scroll animation: 
+  initial: { opacity: 0, y: 60 }
+  animate: { opacity: 1, y: 0 }
+  transition: { duration: 0.7, ease: [0.25, 0.1, 0.25, 1] }
+- Stagger children with: staggerChildren: 0.1
+
+── ANIMATION 7: INSANE PARALLAX ANIMATION ──
+
+Apply these parallax layers throughout the site:
+
+LAYER 1 — Hero Background (slowest):
+useScroll() + useTransform(scrollY, [0, 1000], [0, -300])
+Background image/placeholder moves upward as user scrolls down.
+Creates depth: foreground text scrolls faster than background.
+
+LAYER 2 — Section Large Text (medium speed):
+On "About" and "Quote" sections, large background text
+(semi-transparent, large font) scrolls at 0.3x scroll speed
+while foreground content scrolls at 1x speed.
+
+LAYER 3 — Product Grid Offset (slight):
+In the product grid, odd columns start 60px lower than even columns.
+As user scrolls, odd columns scroll at 0.9x speed,
+even columns at 1.1x speed — creating a subtle cascading wave.
+
+LAYER 4 — Floating Elements (decorative):
+Place 3-4 very subtle geometric shapes (thin gold lines, circles)
+that float at different parallax speeds in the hero section.
+Opacity: 0.06–0.12. Do not distract from content.
+
+LAYER 5 — Section Reveal Parallax:
+Each major section has its content starting at y:80px
+and moves to y:0 as it enters the viewport.
+This is done with useScroll({ target: ref, offset: ["start end", "start start"] })
+
+══════════════════════════════════════════════════════════
+GLOBAL NAVIGATION — MUST BE CRYSTAL CLEAR
+══════════════════════════════════════════════════════════
+
+NAVBAR RULES:
+- Always visible (sticky top, z-index: 9999)
+- Height: 64px desktop, 56px mobile
+- Logo "RESNARA" — left side, Playfair Display, linked to /
+- Center links (desktop only): Koleksi | Tentang | Blog | Kontak
+- Right side: [Theme Toggle] [Search ⌕] [Wishlist ♡ N] [Cart 🛒 N]
+  where N = count badge (gold pill, count number)
+- Active page: gold underline indicator below nav link
+- Scrolled state (after 60px): 
+  background becomes --bg-primary with backdrop-blur(16px)
+  border-bottom: 1px solid --border
+  Transition: smooth 0.3s
+- Transparent state (at top of homepage only)
+
+MOBILE NAV:
+- Show only: Logo + Cart icon + Hamburger
+- Hamburger click: full-screen overlay menu
+  Background: --bg-primary
+  Menu items: 
+    Beranda / Koleksi / Tentang / Blog / Kontak
+    Each item: large Playfair font, appears from right with
+    stagger 0.06s delay per item, x: 40 → 0, opacity 0 → 1
+  Below menu items: theme toggle + social icons (IG, TikTok, WA)
+  Close: X button top-right, rotates 90deg on click
+
+BREADCRUMB:
+- Visible on all interior pages (except homepage)
+- Format: Beranda > Koleksi > Al-Muluk Premium Abaya
+- Small, taupe color, Playfair Display
+- "Beranda" always links back to /
+
+BOTTOM NAV (mobile only, fixed bottom):
+- 4 icons: [🏠 Home] [🔍 Cari] [♡ Wishlist] [🛒 Keranjang]
+- Active icon: gold colored
+- Background: --bg-elevated with top border
+- This ensures mobile users always have clear navigation
+
+SCROLL PROGRESS BAR:
+- Thin line (2px) at very top of viewport
+- Color: --accent-gold
+- Width: 0% → 100% as user scrolls page
+- Smooth transform using useScroll().scrollYProgress
+
+══════════════════════════════════════════════════════════
+PAGE 1: HOMEPAGE (/) — PHOTO-FIRST, MINIMAL TEXT
+══════════════════════════════════════════════════════════
+
+[HERO — Full viewport height]
+Background: large placeholder image (dark, full bleed)
+Parallax: background moves at 0.4x scroll speed (Layer 1)
+
+Content (centered, lower-third positioning):
+- Small label (DM Sans, uppercase, taupe, letter-spacing: 4px):
+  "KOLEKSI TERBARU 2026"
+- Headline (Playfair Display, hero size, ivory, max 3 words/line):
+  "Keindahan yang
+   Mengundang
+   Ridha-Nya."
+- Subtext (Cormorant italic, 1 line only):
+  "Gamis syar'i premium · Jakarta, Indonesia"
+- Two buttons side by side:
+  [Lihat Koleksi] — gold background, black text, 0px border-radius
+  [Tentang Resnara] — transparent, gold border + text
+  Button hover: subtle magnetic pull toward cursor 
+  (use useMotionValue + useSpring for position offset)
+
+Scroll indicator: thin animated arrow pointing down
+"Scroll" in tiny DM Sans, taupe, fade-in after 2s
+
+[MARQUEE STRIP]
+Horizontally scrolling text, continuous loop, no pause:
+"SYAR'I · PREMIUM · AMANAH · INDONESIA · RESNARA · "
+Font: Playfair Display, large (80px), gold outline text 
+(use -webkit-text-stroke: 1px), very slow speed (80s per loop)
+Background: solid --bg-elevated, full width, 120px height
+
+[FEATURED COLLECTION — Grid Layout]
+Layout:
+- Desktop: asymmetric 2-column grid
+  Left column: ONE large photo (takes up 2 rows) 
+  Right column: TWO stacked smaller photos
+  Then repeat reversed
+- Mobile: full-width swipeable Swipe Card Stack 
+  (ANIMATION 4 above)
+
+Under each photo (NOT overlaid):
+- Product name (Playfair, 1 line max)
+- Price (gold, DM Sans)
+- Category badge (tiny uppercase)
+
+Products in this section (3 items):
+Al-Muluk Premium Abaya · Rp 785.000 · PREMIUM
+An-Nur Linen Abaya · Rp 595.000 · EARTHY
+Set Al-Wafa Complete · Rp 799.000 · BEST VALUE
+
+Photo hover: scale 1.03 (gentle), overlay appears with 
+"Lihat Detail →" in white, backdrop blur 4px.
+Each photo wrapped in TiltCard (ANIMATION 3).
+
+[QUOTE SECTION — Full Width, Minimal]
+Background: --bg-primary
+Center only:
+- Arabic text (large, kaligrafi style): 
+  "يُدْنِينَ عَلَيْهِنَّ مِن جَلَابِيبِهِنَّ"
+  Color: --accent-gold, font-size: 3rem
+- ONE line below (Cormorant italic, ivory):
+  "QS. Al-Ahzab: 59"
+That's it. Nothing else. Generous padding 160px top/bottom.
+Animation: text draws in character by character on scroll.
+
+[NEW ARRIVALS STRIP]
+Heading: "Terbaru" (Playfair, left-aligned)
+Sub: "4 item baru ditambahkan" (DM Sans small, taupe)
+
+Horizontal scroll strip (no grid):
+- 4 product cards in a row
+- Each card: image (3:4 ratio) + name + price below
+- Scrollable horizontally with visible scrollbar hidden
+- Scroll snap: each card snaps into place
+- Desktop: shows 3.5 cards (half-visible hints there's more)
+- Mobile: shows 1.2 cards
+
+Products:
+As-Sunnah Formal Abaya · Rp 895.000
+Al-Kawthar Luxury Abaya · Rp 985.000
+Al-Barakah Sage Abaya · Rp 565.000
+Al-Ghayrah Niqab Tali · Rp 105.000
+
+[BRAND PROMISE — 3 items, icon + short text]
+NO decorative background. Simple, clean row.
+Icon (thin-line SVG, gold) + heading + 1-line description:
+✦ "Syar'i Beneran" — Longgar, menutup sempurna, tidak menerawang.
+✦ "Bahan Premium" — Crepe Turki, linen, dan satin pilihan.
+✦ "Jaminan Kualitas" — 7 tahap quality check sebelum dikirim.
+
+[TESTIMONIAL CAROUSEL — Coverflow Effect]
+Heading: "Yang Mereka Rasakan" (Playfair)
+Only show the testimonial quote, name, and stars.
+NO long text. Each testimonial MAX 2 lines.
+
+Coverflow config:
+- centeredSlides: true
+- spaceBetween: 30
+- coverflowEffect: rotate:25, depth:80, modifier:1
+- Auto-advance: 5s
+
+5 testimonials (shown earlier in conversation).
+Dot indicators below. Swipeable.
+
+[INSTAGRAM GRID — Visual Only]
+Heading: "@resnara.official"
+Sub: "Follow for daily inspiration" (DM Sans, taupe, small)
+6 square placeholder images in tight 3x3 grid (no gap).
+Each: hover brightens + shows IG icon overlay.
+Link: "Follow di Instagram →" below grid.
+
+[FOOTER — Shutter Reveal]
+Footer is hidden behind a panel of --bg-elevated.
+Panel splits HORIZONTALLY from center (left half slides left,
+right half slides right) revealing footer beneath,
+triggered when user scrolls within 300px of page bottom.
+
+Footer layout (2 columns only — clean):
+Left: 
+  RESNARA (logo, Playfair 32px)
+  "Gamis Syar'i Premium · Jakarta"
+  Social icons: IG · TikTok · WhatsApp · Shopee
+
+Right:
+  Quick links in 2 sub-columns:
+  Col A: Koleksi · Tentang · Blog
+  Col B: Panduan Ukuran · FAQ · Kontak
+
+Bottom bar: "© 2026 Resnara" + payment method icons (small)
+
+══════════════════════════════════════════════════════════
+PAGE 2: KOLEKSI (/koleksi)
+══════════════════════════════════════════════════════════
+
+LAYOUT PHILOSOPHY: Grid of photos. Minimal text per product.
+
+Page header:
+- NO hero image for this page
+- Just: "Koleksi" in Playfair, large + 
+  "27 produk" in DM Sans small, taupe
+- Below: filter strip
+
+FILTER STRIP (sticky, stays at top while scrolling grid):
+Horizontal scrollable pills:
+[ Semua ] [ Daily ] [ Premium ] [ Earthy ] 
+[ Khimar ] [ Cadar ] [ Set Bundel ]
+
+Active pill: gold background, black text.
+Inactive: --bg-elevated, --text-secondary.
+No border-radius (0px, stays brand-consistent with square/sharp).
+
+Right side of filter strip: Sort dropdown.
+
+PRODUCT GRID:
+- Desktop: 3 columns, 60px gap
+- Tablet: 2 columns
+- Mobile: 2 columns, 16px gap
+- Each card:
+  [Product image — 3:4 ratio, TiltCard wrapped]
+  [Name — Playfair, 1 line]
+  [Material · Color — DM Sans small, taupe, 1 line]
+  [Rp XXX.XXX — gold, DM Sans medium]
+  [Badge if applicable: "NEW" / "BESTSELLER" / "PROMO"]
+  
+  Hover card: slight y:-4 lift with shadow,
+  image scale 1.04, "Lihat →" text fades in
+
+All 23 products listed in the conversation above.
+Filter works client-side (filter array by category).
+
+Grid entry animation: 
+Cards enter with flip-from-below effect, 
+stagger 0.05s per card.
+
+══════════════════════════════════════════════════════════
+PAGE 3: PRODUCT DETAIL (/produk/[slug])
+══════════════════════════════════════════════════════════
+
+Example: Al-Muluk Premium Abaya
+
+LAYOUT: 
+Left 55%: Image gallery (sticky while scrolling right side)
+Right 45%: Product info
+
+GALLERY (LEFT):
+- Main image: large, full height, TiltCard wrapper (ANIMATION 3)
+  Use heavier spring: stiffness:150, damping:35
+  This is the HERO interaction of the product page.
+- 4 thumbnails: horizontal row below main image
+  Click thumbnail → main image crossfades with 0.3s opacity
+- When hovering main image: 
+  A golden scan line runs top to bottom (repeating every 4s)
+  CSS: pseudo-element with gold gradient, 
+  animation: translateY(-100%) to translateY(200%) 
+  This creates a premium "3D scan" feeling.
+- Click main image: full-screen lightbox opens with zoom ability
+
+PRODUCT INFO (RIGHT):
+Keep information minimal. User scans, not reads.
+
+- Breadcrumb: Beranda > Koleksi > Al-Muluk Premium Abaya
+- Badge: "PREMIUM" (small uppercase gold pill)
+- Name: Al-Muluk Premium Abaya (Playfair, 2rem)
+- ⭐⭐⭐⭐⭐  5.0 (67 ulasan) | 234+ terjual
+- Separator: 1px gold line
+- Price: Rp 785.000 (DM Sans 700, --accent-gold, 2rem)
+- Short description (MAX 2 lines, Cormorant italic):
+  "Untuk muslimah yang tak berkompromi antara 
+   ketaatan dan keanggunan sejati."
+
+Quick specs (icon + value, not paragraphs):
+🧵 Crepe Premium Turki
+📏 Longgar, A-line syar'i  
+📐 Panjang 140cm (model 165cm)
+✨ Piping gold 8mm di lengan
+
+SIZE SELECTOR: 
+[S] [M] [L] [XL] [XXL]
+Selected: gold border + gold text. 
+"Panduan Ukuran" link → opens modal popup with size table.
+Size table in popup:
+S: 38cm bahu | 110cm dada | 138cm panjang
+M: 40cm bahu | 116cm dada | 139cm panjang
+L: 42cm bahu | 122cm dada | 140cm panjang
+XL: 44cm bahu | 128cm dada | 141cm panjang
+XXL: 46cm bahu | 134cm dada | 142cm panjang
+
+Stock: "⚡ Tersisa 7 pcs" (small, warm amber color)
+
+BUTTONS (full width, stacked):
+[+ Tambah ke Keranjang] 
+  bg: --accent-gold, text: black, height: 56px
+  On click: triggers ANIMATION 5 Toast: 
+  "Al-Muluk ditambahkan ke keranjang ✓"
+
+[♡ Simpan ke Wishlist]
+  bg: transparent, border: --border, text: --text-primary
+  On click: triggers Toast: "Disimpan ke wishlist ♡"
+
+[💬 Pesan via WhatsApp]
+  bg: #25D366, text: white
+
+Trust badges (icons inline):
+🚚 Free ongkir min. Rp500K · 🔄 Tukar 3 hari · ✓ Garansi jahitan
+
+REVIEWS SECTION (below fold, full width):
+Summary bar only (no long individual reviews):
+Rating: 5.0 ⭐⭐⭐⭐⭐ from 67 reviews
+Visual bar chart (5★: 89%, 4★: 8%, 3★: 2%, 2-1★: 1%)
+
+Show only 3 reviews with: star rating + name + 
+2-line max quote. "Lihat semua 67 ulasan →" link.
+
+RELATED PRODUCTS:
+"Produk Serupa" heading
+4 product cards (same TiltCard component)
+Horizontal scroll on mobile.
+
+══════════════════════════════════════════════════════════
+PAGE 4: TENTANG (/tentang) — MINIMAL TEXT, VISUAL STORY
+══════════════════════════════════════════════════════════
+
+[HERO]
+Large dark placeholder image, full viewport.
+Parallax: background at 0.4x scroll speed.
+Only text overlay:
+"Lahir dari Keyakinan." (Playfair, hero size, ivory)
+Small gold label above: "OUR STORY"
+
+[BRAND STORY — Large text, not paragraphs]
+Three sections, each with:
+Left: large number (01, 02, 03) in very large Playfair,
+      opacity: 0.08, --accent-gold color (decorative only)
+Right: heading (Playfair, 2rem) + max 2-line body text
+
+01 — "Dari Garasi"
+"Dimulai dari satu kegelisahan: gamis yang 
+ benar-benar syar'i dan benar-benar premium."
+
+02 — "Untuk Ukhti"  
+"Ribuan muslimah ingin berpakaian karena taat, 
+ bukan karena tren. Resnara hadir untuk mereka."
+
+03 — "Resnara"
+"Terpenuhi (Resna) dan damai (Nara). 
+ Itulah yang ingin kami hadirkan."
+
+Scroll animation: text "highlights" as it enters viewport
+(color transitions from --text-secondary to --text-primary).
+This is the Scroll Highlight Text effect — track scroll
+position relative to each paragraph, when in focus: ivory,
+when out of focus: taupe. Transition: 0.4s ease.
+
+[STATS — 4 numbers, fullwidth]
+Center-aligned, large numbers with counter animation:
+234+  Pesanan/Bulan
+5.0   Rating Rata-rata  
+100%  Quality Checked
+7     Tahap Produksi
+
+[VALUES — 4 items, photo + 1-line text]
+2x2 grid, each: square dark placeholder photo 
+with text overlaid at bottom:
+- "Ittiba' As-Sunnah"
+- "Jujur dalam Kualitas"  
+- "Premium Tanpa Ria'"
+- "Pelayanan Seperti Ukhuwah"
+
+CTA at bottom:
+"Lihat Koleksi Resnara →" (gold button)
+
+══════════════════════════════════════════════════════════
+PAGE 5: KERANJANG (/keranjang)
+══════════════════════════════════════════════════════════
+
+Two-column layout (desktop), single column (mobile):
+
+LEFT — Cart Items (65%):
+Heading: "Keranjang (3 item)"
+
+Each item row:
+[Thumbnail 80x100px] [Name · Size · Color] [Qty control] [Price] [Delete]
+- Qty control: [-] [1] [+] with animated number change
+- Delete: X button, item exits with x-direction slide + opacity 0
+- Subtotal per item aligned right
+
+Dummy 3 items:
+Al-Muluk Premium Abaya · L · Hitam · Qty:1 · Rp 785.000
+Al-Haya Khimar · Hitam Crepe · Qty:1 · Rp 225.000
+Al-Izza Niqab Bandana · 2-Layer · Qty:1 · Rp 95.000
+
+RIGHT — Order Summary (35%):
+Sticky box:
+Subtotal:       Rp 1.105.000
+Ongkos Kirim:   Rp 20.000
+Diskon:         -Rp 50.000
+─────────────
+Total:          Rp 1.075.000
+
+[Input kode promo + Terapkan button]
+[Lanjut ke Pembayaran →] (gold, full width, large)
+Small text: "Free ongkir min. Rp 500.000 (Jabodetabek)"
+
+Empty state: animated SVG empty cart illustration,
+"Keranjang masih kosong" + [Mulai Belanja →] button.
+
+══════════════════════════════════════════════════════════
+PAGE 6: KONTAK (/kontak)
+══════════════════════════════════════════════════════════
+
+LAYOUT: Two columns (equal width).
+
+Left column:
+Heading: "Ada yang Bisa Kami Bantu?"
+Sub (Cormorant italic, 1 line): 
+"Kami siap membantu dengan sepenuh hati."
+
+Contact form:
+- Nama (text input)
+- Email (email input)
+- No. WhatsApp (tel input)
+- Topik (select dropdown):
+  Pertanyaan Produk / Status Pesanan / 
+  Pengembalian / Kerjasama / Lainnya
+- Pesan (textarea, 4 rows)
+- [Kirim Pesan →] (gold button)
+All inputs: dark background, gold focus border, 
+0px border-radius (consistent with brand).
+
+Right column:
+Contact details (icon + info):
+📱 +62 812-XXXX-XXXX (WhatsApp)
+📧 hello@resnara.id
+📸 @resnara.official
+🕐 Senin–Jumat 08.00–17.00 WIB
+
+5 FAQ items in accordion (animated open/close):
+1. Berapa lama pengiriman?
+2. Bisa tukar ukuran?
+3. Ada garansi produk?
+4. Tersedia program reseller?
+5. Menerima custom order?
+Each answer: 2 lines maximum.
+
+══════════════════════════════════════════════════════════
+FLOATING ACTION BUTTON (Global, all pages)
+══════════════════════════════════════════════════════════
+
+Position: fixed, bottom: 24px, right: 24px
+Main FAB: 56px circle, WhatsApp green (#25D366)
+WhatsApp icon (white) inside.
+
+Float animation: 
+keyframes { 0%: translateY(0), 50%: translateY(-8px), 100%: translateY(0) }
+Duration: 3s, easing: ease-in-out, infinite.
+
+Pulse ring:
+Two rings, each animates: scale 1→1.6, opacity 0.6→0
+Staggered 1s apart, repeat infinite.
+
+On click: FAB expands. Three child buttons appear:
+Animated from FAB upward with spring stagger:
+1. 🛒 Keranjang (gold)
+2. ♡ Wishlist (dark with gold border)
+3. 💬 Chat CS (WhatsApp green)
+Main FAB rotates 45deg (becomes X to close).
+Background overlay appears (bg-primary 40% opacity).
+Click overlay or X → collapses back.
+
+══════════════════════════════════════════════════════════
+RESPONSIVE REQUIREMENTS
+══════════════════════════════════════════════════════════
+
+BREAKPOINTS:
+Mobile:  320px – 767px
+Tablet:  768px – 1023px
+Desktop: 1024px+
+
+MOBILE SPECIFIC:
+- Bottom navigation bar (always visible, 4 icons)
+- Swipe Card Stack instead of photo grid 
+  in homepage featured section
+- All horizontal scroll strips use snap scroll
+- Tilt card: DISABLED (no mouse pointer on touch)
+- Font sizes reduced proportionally
+- FAB: position bottom: 80px (above bottom nav)
+- Loader: same as desktop
+- All animations reduced to 60% intensity 
+  for performance (prefer-reduced-motion respected)
+
+TOUCH GESTURES:
+- Swipe left/right: carousel navigation
+- Swipe up: close modals
+- Pinch to zoom: product images in lightbox
+- Pull to refresh: not implemented
+
+══════════════════════════════════════════════════════════
+ADDITIONAL MICRO-INTERACTIONS
+══════════════════════════════════════════════════════════
+
+CURSOR EFFECTS (desktop only):
+- Custom cursor: small dot (6px, gold) + outer ring (24px, gold 30%)
+- The outer ring follows cursor with ~0.1s lag (spring lerp)
+- On hovering buttons: outer ring expands to 40px
+- On hovering images: cursor shows "VIEW" text + outer ring square
+
+BUTTON HOVER:
+- All CTA buttons: slight y:-2 movement + shadow increase
+- Text inside slides slightly (translateX: 4px)
+- For gold buttons: brightness increases 10%
+
+LINK HOVER:
+- Underline grows from left (width: 0→100%, 0.3s ease)
+- Color shifts to --accent-gold
+
+IMAGE LOADING:
+- Blur-up placeholder (low-res blurred → full res)
+- Skeleton shimmer for cards while loading:
+  Gradient animation: 
+  background: linear-gradient(90deg, #141414 0%, #2A2A2A 50%, #141414 100%)
+  background-size: 200% 100%
+  animation: shimmer 1.5s infinite
+
+ACCORDION (FAQ):
+Content height: 0 → auto with overflow hidden
+Smooth transition: height 0.4s cubic-bezier(0.25,0.1,0.25,1)
+Arrow icon: rotate 0 → 180deg when open
+
+MODAL OVERLAY:
+Backdrop: bg-primary 90% opacity + blur(8px)
+Modal enters: scale 0.9 → 1 + opacity 0 → 1 (0.3s spring)
+Modal exits: scale 1 → 0.9 + opacity 1 → 0 (0.2s ease)
+
+══════════════════════════════════════════════════════════
+ERROR AND UTILITY PAGES
+══════════════════════════════════════════════════════════
+
+404 PAGE:
+Large "404" in Playfair, opacity 0.12, background
+"Halaman tidak ditemukan" centered
+"Kembali ke Beranda" button
+
+/order/success:
+Animated checkmark SVG (draws itself)
+"الحمد لله" in Arabic gold font, large
+"Pesanan #RN-2026-XXXXX diterima!"
+Two buttons: [Lacak Pesanan] [Lanjut Belanja]
+
+══════════════════════════════════════════════════════════
+FINAL RULES — NON-NEGOTIABLE
+══════════════════════════════════════════════════════════
+
+1. Every page must have working navigation to every other page.
+2. Cart count in navbar must update immediately on add/remove.
+3. Filter on /koleksi must work instantly (client-side, no reload).
+4. All 6 animations (Theme Toggle, Loader, Tilt, Swipe Stack, 
+   Toast, Parallax) must be implemented and visible.
+5. Dark mode must be the DEFAULT. Light mode is the toggle option.
+6. NO page has more than 3 lines of body text in any single block.
+7. Product images: use CSS gradient placeholders with a thin gold 
+   SVG abaya silhouette centered — until real images are added.
+8. All prices formatted as "Rp XXX.XXX" (dot as thousands separator).
+9. Smooth scroll (Lenis) must be perceptible — website feels 
+   "weighty" and premium, not snappy or bouncy.
+10. Mobile bottom nav must always be visible and functional.
