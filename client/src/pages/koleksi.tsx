@@ -68,7 +68,7 @@ export default function Koleksi() {
       </div>
 
       <div
-        className="sticky top-14 md:top-16 z-50 glass"
+        className="sticky top-12 md:top-0 z-50 glass"
         data-testid="filter-bar"
       >
         <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-3 flex items-center justify-between gap-4">
