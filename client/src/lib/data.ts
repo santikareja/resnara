@@ -22,7 +22,7 @@ export const products: Product[] = [
     rating: 5.0,
     reviewCount: 67,
     soldCount: 234,
-    images: ["/images/placeholder.svg"],
+    images: ["/images/product-1.png"],
   },
   {
     id: 2,
@@ -45,7 +45,7 @@ export const products: Product[] = [
     rating: 4.9,
     reviewCount: 45,
     soldCount: 189,
-    images: ["/images/placeholder.svg"],
+    images: ["/images/product-2.png"],
   },
   {
     id: 3,
@@ -68,7 +68,7 @@ export const products: Product[] = [
     rating: 5.0,
     reviewCount: 38,
     soldCount: 156,
-    images: ["/images/placeholder.svg"],
+    images: ["/images/product-3.png"],
   },
   {
     id: 4,
@@ -91,7 +91,7 @@ export const products: Product[] = [
     rating: 4.8,
     reviewCount: 92,
     soldCount: 412,
-    images: ["/images/placeholder.svg"],
+    images: ["/images/product-4.png"],
   },
   {
     id: 5,
@@ -114,7 +114,7 @@ export const products: Product[] = [
     rating: 4.9,
     reviewCount: 56,
     soldCount: 287,
-    images: ["/images/placeholder.svg"],
+    images: ["/images/product-5.png"],
   },
   {
     id: 6,
@@ -137,7 +137,7 @@ export const products: Product[] = [
     rating: 5.0,
     reviewCount: 21,
     soldCount: 67,
-    images: ["/images/placeholder.svg"],
+    images: ["/images/product-6.png"],
   },
   {
     id: 7,
@@ -160,7 +160,7 @@ export const products: Product[] = [
     rating: 4.7,
     reviewCount: 33,
     soldCount: 145,
-    images: ["/images/placeholder.svg"],
+    images: ["/images/product-7.png"],
   },
   {
     id: 8,
@@ -183,7 +183,7 @@ export const products: Product[] = [
     rating: 4.9,
     reviewCount: 128,
     soldCount: 890,
-    images: ["/images/placeholder.svg"],
+    images: ["/images/product-8.png"],
   },
   {
     id: 9,
@@ -206,7 +206,7 @@ export const products: Product[] = [
     rating: 4.8,
     reviewCount: 74,
     soldCount: 356,
-    images: ["/images/placeholder.svg"],
+    images: ["/images/product-9.png"],
   },
   {
     id: 10,
@@ -229,7 +229,7 @@ export const products: Product[] = [
     rating: 4.7,
     reviewCount: 95,
     soldCount: 678,
-    images: ["/images/placeholder.svg"],
+    images: ["/images/product-10.png"],
   },
   {
     id: 11,
@@ -252,7 +252,7 @@ export const products: Product[] = [
     rating: 4.6,
     reviewCount: 44,
     soldCount: 198,
-    images: ["/images/placeholder.svg"],
+    images: ["/images/product-11.png"],
   },
   {
     id: 12,
@@ -275,7 +275,7 @@ export const products: Product[] = [
     rating: 4.9,
     reviewCount: 29,
     soldCount: 112,
-    images: ["/images/placeholder.svg"],
+    images: ["/images/product-12.png"],
   },
 ];
 

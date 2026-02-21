@@ -6,7 +6,7 @@ import { Link } from "wouter";
 export function WhatsAppFAB() {
   const [isOpen, setIsOpen] = useState(false);
 
-  const childButtons = [
+  const childButtons: Array<{ icon: typeof ShoppingBag; label: string; href: string; color: string; border?: string; external?: boolean }> = [
     { icon: ShoppingBag, label: "Keranjang", href: "/keranjang", color: "var(--accent-gold)" },
     { icon: Heart, label: "Wishlist", href: "/koleksi", color: "var(--bg-elevated)", border: "var(--accent-gold)" },
     { icon: MessageCircle, label: "Chat CS", href: "https://wa.me/6281200000000", color: "#25D366", external: true },

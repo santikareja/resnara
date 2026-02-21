@@ -83,8 +83,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"DM Sans"', "var(--font-sans)"],
-        serif: ['"Playfair Display"', "var(--font-serif)"],
+        sans: ['"Montserrat"', "var(--font-sans)"],
+        serif: ['"Cormorant"', "var(--font-serif)"],
         mono: ["var(--font-mono)"],
       },
       keyframes: {
